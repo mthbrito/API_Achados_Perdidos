@@ -3,10 +3,10 @@ package br.edu.ifpb.api_achados_perdidos.service;
 import br.edu.ifpb.api_achados_perdidos.dto.UploadResponse;
 import br.edu.ifpb.api_achados_perdidos.exception.ArquivoInvalidoException;
 import lombok.Getter;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 import org.springframework.web.multipart.MultipartFile;
-import org.springframework.web.servlet.support.ServletUriComponentsBuilder;
 
 import java.io.IOException;
 import java.io.UncheckedIOException;
@@ -15,6 +15,7 @@ import java.nio.file.Path;
 import java.util.Map;
 import java.util.UUID;
 
+@Slf4j
 @Service
 public class ArmazenamentoService {
 
@@ -43,6 +44,20 @@ public class ArmazenamentoService {
         return new UploadResponse(montarUrl(nome));
     }
 
+    public void remover(String imagemUrl) {
+        if (imagemUrl == null || imagemUrl.isBlank()) return;
+
+        String nome = imagemUrl.substring(imagemUrl.lastIndexOf('/') + 1);
+        Path arquivo = pasta.resolve(nome).normalize();
+        if (!arquivo.startsWith(pasta)) return;
+
+        try {
+            Files.deleteIfExists(arquivo);
+        } catch (IOException e) {
+            log.warn("Não foi possível remover a imagem {}", arquivo, e);
+        }
+    }
+
     private String extensaoValida(MultipartFile arquivo) {
         if (arquivo == null || arquivo.isEmpty()) {
             throw new ArquivoInvalidoException("Arquivo vazio");
@@ -63,9 +78,6 @@ public class ArmazenamentoService {
     }
 
     private String montarUrl(String nome) {
-        return ServletUriComponentsBuilder.fromCurrentContextPath()
-                .path("/imagens/")
-                .path(nome)
-                .toUriString();
+        return "/imagens/" + nome;
     }
 }

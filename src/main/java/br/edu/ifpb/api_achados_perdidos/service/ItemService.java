@@ -19,6 +19,7 @@ import java.util.List;
 public class ItemService {
 
     private final ItemRepository repository;
+    private final ArmazenamentoService armazenamento;
 
     @Transactional(readOnly = true)
     public List<ItemResponse> listar(TipoItem tipo, String categoria, String q) {
@@ -44,15 +45,28 @@ public class ItemService {
     @Transactional
     public ItemResponse atualizar(Long id, ItemRequest request) {
         Item existente = buscarEntidade(id);
-        Item novo = ItemMapper.toEntity(request);
+        String imagemAntiga = existente.getImagemUrl();
 
+        Item novo = ItemMapper.toEntity(request);
         novo.setId(existente.getId());
         novo.setStatus(existente.getStatus());
         if (novo.getData() == null) {
             novo.setData(existente.getData());
         }
 
-        return ItemMapper.toResponse(repository.save(novo));
+        Item salvo = repository.save(novo);
+
+        if (imagemAntiga != null && !imagemAntiga.equals(salvo.getImagemUrl())) {
+            armazenamento.remover(imagemAntiga);
+        }
+        return ItemMapper.toResponse(salvo);
+    }
+
+    @Transactional
+    public void excluir(Long id) {
+        Item item = buscarEntidade(id);
+        repository.delete(item);
+        armazenamento.remover(item.getImagemUrl());
     }
 
     @Transactional
@@ -60,12 +74,6 @@ public class ItemService {
         Item item = buscarEntidade(id);
         item.setStatus(StatusItem.DEVOLVIDO);
         return ItemMapper.toResponse(repository.save(item));
-    }
-
-    @Transactional
-    public void excluir(Long id) {
-        Item item = buscarEntidade(id);
-        repository.delete(item);
     }
 
     private Item buscarEntidade(Long id) {
