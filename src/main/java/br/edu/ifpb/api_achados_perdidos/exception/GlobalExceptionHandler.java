@@ -47,4 +47,10 @@ public class GlobalExceptionHandler {
         return ResponseEntity.status(erro.getStatus())
                 .body(new ErroResponse(erro.name(), erro.getMensagem()));
     }
+
+    @ExceptionHandler(AcessoNegadoException.class)
+    public ResponseEntity<Map<String, String>> acessoNegado(AcessoNegadoException ex) {
+        return ResponseEntity.status(HttpStatus.FORBIDDEN)
+                .body(Map.of("erro", ex.getMessage()));
+    }
 }
