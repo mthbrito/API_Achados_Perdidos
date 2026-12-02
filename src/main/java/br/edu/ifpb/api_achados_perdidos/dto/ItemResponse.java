@@ -18,6 +18,6 @@ public record ItemResponse(
         LocalDate data,
         String imagemUrl,
         String contato,
-        Long donoId
-
+        Long donoId,
+        String donoNomeUsuario
 ) {}

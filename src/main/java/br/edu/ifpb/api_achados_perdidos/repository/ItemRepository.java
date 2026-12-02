@@ -12,6 +12,7 @@ public interface ItemRepository extends JpaRepository<Item, Long> {
 
     @Query("""
             SELECT i FROM Item i
+            LEFT JOIN FETCH i.dono
             WHERE (:tipo IS NULL OR i.tipo = :tipo)
               AND (:categoria IS NULL OR LOWER(i.categoria) = LOWER(:categoria))
               AND (:q IS NULL OR LOWER(i.titulo) LIKE LOWER(CONCAT('%', :q, '%'))

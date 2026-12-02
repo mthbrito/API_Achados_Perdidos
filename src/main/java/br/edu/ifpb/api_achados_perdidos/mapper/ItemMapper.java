@@ -11,7 +11,8 @@ public class ItemMapper {
                 i.getId(), i.getTitulo(), i.getDescricao(), i.getCategoria(),
                 i.getTipo(), i.getStatus(), i.getLocal(), i.getLatitude(),
                 i.getLongitude(), i.getData(), i.getImagemUrl(), i.getContato(),
-                i.getDono() != null ? i.getDono().getId() : null
+                i.getDono() != null ? i.getDono().getId() : null,
+                i.getDono() != null ? i.getDono().getNomeUsuario() : null
         );
     }
 
