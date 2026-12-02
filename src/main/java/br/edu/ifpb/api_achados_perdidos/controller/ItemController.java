@@ -7,6 +7,7 @@ import br.edu.ifpb.api_achados_perdidos.service.ItemService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.*;
 
 import java.net.URI;
@@ -33,25 +34,29 @@ public class ItemController {
     }
 
     @PostMapping
-    public ResponseEntity<ItemResponse> criar(@Valid @RequestBody ItemRequest request) {
-        ItemResponse criado = service.criar(request);
+    public ResponseEntity<ItemResponse> criar(@Valid @RequestBody ItemRequest request,
+                                              @AuthenticationPrincipal Long idUsuario) {
+        ItemResponse criado = service.criar(request, idUsuario);
         return ResponseEntity.created(URI.create("/itens/" + criado.id())).body(criado);
     }
 
     @PutMapping("/{id}")
     public ResponseEntity<ItemResponse> atualizar(@PathVariable Long id,
-                                                  @Valid @RequestBody ItemRequest request) {
-        return ResponseEntity.ok(service.atualizar(id, request));
+                                                  @Valid @RequestBody ItemRequest request,
+                                                  @AuthenticationPrincipal Long idUsuario) {
+        return ResponseEntity.ok(service.atualizar(id, request, idUsuario));
     }
 
     @PatchMapping("/{id}/devolvido")
-    public ResponseEntity<ItemResponse> marcarDevolvido(@PathVariable Long id) {
-        return ResponseEntity.ok(service.marcarDevolvido(id));
+    public ResponseEntity<ItemResponse> marcarDevolvido(@PathVariable Long id,
+                                                        @AuthenticationPrincipal Long idUsuario) {
+        return ResponseEntity.ok(service.marcarDevolvido(id, idUsuario));
     }
 
     @DeleteMapping("/{id}")
-    public ResponseEntity<Void> excluir(@PathVariable Long id) {
-        service.excluir(id);
+    public ResponseEntity<Void> excluir(@PathVariable Long id,
+                                        @AuthenticationPrincipal Long idUsuario) {
+        service.excluir(id, idUsuario);
         return ResponseEntity.noContent().build();
     }
 }
