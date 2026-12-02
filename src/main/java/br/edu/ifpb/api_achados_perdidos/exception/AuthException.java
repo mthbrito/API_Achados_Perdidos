@@ -1,4 +1,13 @@
 package br.edu.ifpb.api_achados_perdidos.exception;
 
-public class AuthException {
+import lombok.Getter;
+
+@Getter
+public class AuthException extends RuntimeException {
+    private final ErroAuth erro;
+
+    public AuthException(ErroAuth erro) {
+        super(erro.name());
+        this.erro = erro;
+    }
 }

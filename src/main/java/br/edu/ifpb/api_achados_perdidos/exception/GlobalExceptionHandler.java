@@ -1,5 +1,6 @@
 package br.edu.ifpb.api_achados_perdidos.exception;
 
+import br.edu.ifpb.api_achados_perdidos.dto.ErroResponse;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.MethodArgumentNotValidException;
@@ -38,5 +39,12 @@ public class GlobalExceptionHandler {
                 .forEach(e -> erros.put(e.getField(), e.getDefaultMessage()));
         return ResponseEntity.badRequest()
                 .body(erros);
+    }
+
+    @ExceptionHandler(AuthException.class)
+    public ResponseEntity<ErroResponse> auth(AuthException e) {
+        ErroAuth erro = e.getErro();
+        return ResponseEntity.status(erro.getStatus())
+                .body(new ErroResponse(erro.name(), erro.getMensagem()));
     }
 }
