@@ -49,6 +49,10 @@ public class Item {
     @Column(length = 30)
     private String contato;
 
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "usuario_id")
+    private Usuario dono;
+
     @PrePersist
     void aoCriar() {
         if (data == null) data = LocalDate.now();

@@ -17,5 +17,7 @@ public record ItemResponse(
         Double longitude,
         LocalDate data,
         String imagemUrl,
-        String contato
+        String contato,
+        Long donoId
+
 ) {}
